@@ -7,6 +7,11 @@ screen, on phones and on tablets.
 
 React Native CLI (not Expo), so iOS can be added later without rewriting the app.
 
+The plan behind it — what was decided on the client call of 29 December 2026, screen by screen,
+and what was deliberately left out — is in
+[docs/FACTORY_CONNECT_PLAN_HINGLISH.md](docs/FACTORY_CONNECT_PLAN_HINGLISH.md). It is written in
+Hinglish, for the team that asked for it. Read it before changing a screen.
+
 ## What it talks to
 
 Every rule lives on the server. This app holds no business logic of its own: it calls the RARE OS
