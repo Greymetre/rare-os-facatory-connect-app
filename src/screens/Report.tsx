@@ -94,7 +94,7 @@ export function Report({ plant }: { plant: Plant }) {
         <Muted>{`${t?.good ?? 0} good · ${t?.reject ?? 0} rejected of ${t?.plannedQuantity ?? 0} planned`}</Muted>
         <Table
           headers={['Lot', 'Op', 'State', 'Planned', 'Good', 'Rejected', 'Open', 'Time taken']}
-          widths={[110, 70, 100, 80, 70, 80, 70, 130]}
+          widths={[110, 95, 100, 80, 70, 80, 70, 130]}
           rows={report.rows.map((r) => [
             r.lotId,
             `${r.operationCode} · ${r.sequence}`,
@@ -134,7 +134,7 @@ export function Report({ plant }: { plant: Plant }) {
           </Muted>
           <Table
             headers={['Lot', 'Op', 'State', 'Open']}
-            widths={[110, 70, 100, 70]}
+            widths={[110, 95, 100, 70]}
             rows={carry.rows.map((r) => [
               r.lotId,
               `${r.operationCode} · ${r.sequence}`,

@@ -190,7 +190,19 @@ export const LANE_STATE: Record<FloorLane['state'], string> = {
   done: 'Done',
 };
 
-const minutes = (n: number | null) => (n === null ? '' : `${Math.round(n)} min`);
+// Past an hour a bare minute count stops being a quantity anybody can read. On LIVE, 30 Dec 2026,
+// a Barjora lane said "Nothing reported for 209132 min" -- true, and useless. The web says
+// "3485 h 32 min" for the same fact (`apps/web/src/floor.tsx`), and the two screens are read by
+// the same supervisor, so this is deliberately the same arithmetic and the same words.
+//
+// Under an hour nothing changes: "41 min" was already the right sentence, which is exactly why
+// the test on 41 stayed green while the screen was unreadable.
+const minutes = (n: number | null) => {
+  if (n === null) return '';
+  const v = Math.round(n);
+  if (v < 60) return `${v} min`;
+  return `${Math.floor(v / 60)} h ${String(v % 60).padStart(2, '0')} min`;
+};
 
 export function laneLine(lane: FloorLane): string {
   switch (lane.state) {

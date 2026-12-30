@@ -230,6 +230,12 @@ export function Table({
   // want the same room and nothing here can measure text.
   widths: number[];
 }) {
+  // Deliberately not stretched to the screen. On a 10-inch tablet the operations table asks for
+  // 735 of 1280 points and the rest stays empty, which looks unfinished -- but growing the columns
+  // to fill the room was tried on 30 Dec 2026 and made the two-column "Held" table far worse: a
+  // 120-point lot column became 330, with a canyon between it and its reason. A rule that has to
+  // be right for every table here is not "fill the screen"; the fault worth fixing was a column
+  // too narrow for its own text, and that is fixed where the width is declared.
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator>
       <View>

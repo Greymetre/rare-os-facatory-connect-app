@@ -46,6 +46,31 @@ describe('what a lane says', () => {
     expect(laneLine(lane({ state: 'silent', silentFor: 41 }))).toBe('Nothing reported for 41 min');
   });
 
+  // The fault this test file had: every clock in it was small enough to read as minutes, so the
+  // suite was green while a Barjora lane said "Nothing reported for 209132 min" on LIVE. Past an
+  // hour the sentence has to roll, and it has to roll the way the web rolls it -- the same
+  // supervisor reads both screens, and one fact must not be said two ways.
+  test('a gap past an hour is said in hours, as the web says it', () => {
+    expect(laneLine(lane({ state: 'silent', silentFor: 60 }))).toBe(
+      'Nothing reported for 1 h 00 min',
+    );
+    expect(laneLine(lane({ state: 'silent', silentFor: 59 }))).toBe('Nothing reported for 59 min');
+    expect(laneLine(lane({ state: 'silent', silentFor: 209132 }))).toBe(
+      'Nothing reported for 3485 h 32 min',
+    );
+    // The minutes are padded, so 2 h 05 never reads as 2 h 5.
+    expect(laneLine(lane({ state: 'silent', silentFor: 125 }))).toBe(
+      'Nothing reported for 2 h 05 min',
+    );
+    // Every clock on this screen rolls, not only the silent one.
+    expect(laneLine(lane({ state: 'running', runningFor: 95, lotId: '15627620' }))).toBe(
+      'Running for 1 h 35 min',
+    );
+    expect(
+      laneLine(lane({ state: 'down', stop: { eventNo: 7, reason: 'Belt' }, downFor: 180 })),
+    ).toBe('Belt · down 3 h 00 min');
+  });
+
   test('a lane that has said nothing at all has no clock to show', () => {
     expect(laneLine(lane({ state: 'silent', silentFor: null }))).toBe(
       'Nothing reported this shift',
