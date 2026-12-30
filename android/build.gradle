@@ -1,0 +1,41 @@
+buildscript {
+    ext {
+        buildToolsVersion = "37.0.0"
+        minSdkVersion = 24
+        compileSdkVersion = 37
+        targetSdkVersion = 37
+        ndkVersion = "28.2.13676358"
+        kotlinVersion = "2.3.21"
+    }
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath("com.android.tools.build:gradle")
+        classpath("com.facebook.react:react-native-gradle-plugin")
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin")
+    }
+}
+
+apply plugin: "com.facebook.react.rootproject"
+
+// `react-native-camera-kit` writes `compileSdkVersion = 34` into its own build file rather than
+// reading the host project's, so it cannot see the API levels React Native 0.89's own
+// dependencies require -- androidx.activity wants 35, fbjni wants 36 -- and the build stops at
+// `checkDebugAarMetadata`. Raising the level it compiles against changes no runtime behaviour:
+// `targetSdk` and `minSdk` are what decide that, and both are left alone. This is done here, in
+// our own source, rather than by editing the library inside node_modules, which the next
+// `npm install` would undo without saying so. It is scoped to that one module on purpose: a
+// blanket `subprojects` override would quietly move every other library too.
+subprojects { subproject ->
+    if (subproject.name == "react-native-camera-kit") {
+        afterEvaluate {
+            if (subproject.hasProperty("android")) {
+                subproject.android {
+                    compileSdkVersion rootProject.ext.compileSdkVersion
+                }
+            }
+        }
+    }
+}

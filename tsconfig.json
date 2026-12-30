@@ -1,0 +1,16 @@
+{
+  "extends": "@react-native/typescript-config",
+  "include": [
+    "*.ts",
+    "*.tsx",
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "__tests__/**/*.ts",
+    "__tests__/**/*.tsx"
+  ],
+  "comment": "Generated autolinking sources under ios/build and android/build are not ours and do not type-check on their own; checking them would report other people's errors as this app's. `types` names jest and node for the test files only -- the app itself imports neither, and a `node:` import in src/ would be a mistake the bundler, not the type checker, would catch.",
+  "exclude": ["**/node_modules", "**/Pods", "ios/build", "android/build", "android/app/build"],
+  "compilerOptions": {
+    "types": ["jest", "node"]
+  }
+}

@@ -1,0 +1,47 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- AV-13.3: the operator scans the QR printed on the lot slip before a machine will start.
+         That is the only thing this app uses a camera for, and it reads the code without ever
+         keeping a picture. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- A tablet mounted at a machine has a camera; a phone in a supervisor's pocket has one
+         too. Neither is required to sign in and read, so the app is not hidden from a device
+         without one. -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+
+    <!-- react-native-camera-kit's own manifest asks for external storage as well, because it can
+         also take and save photographs. This app never does: it reads a code and throws the
+         frame away. A floor app that asks a plant's IT for storage access it does not use is an
+         app they are right to refuse, so the two permissions are removed from the merged
+         manifest rather than inherited in silence. -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        tools:node="remove" />
+
+    <application
+      android:name=".MainApplication"
+      android:label="@string/app_name"
+      android:icon="@mipmap/ic_launcher"
+      android:roundIcon="@mipmap/ic_launcher_round"
+      android:allowBackup="false"
+      android:theme="@style/AppTheme"
+      android:usesCleartextTraffic="${usesCleartextTraffic}"
+      android:supportsRtl="true">
+      <activity
+        android:name=".MainActivity"
+        android:label="@string/app_name"
+        android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
+        android:launchMode="singleTask"
+        android:windowSoftInputMode="adjustResize"
+        android:exported="true">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+      </activity>
+    </application>
+</manifest>

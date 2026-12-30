@@ -1,0 +1,9 @@
+# Build output and vendored code: not ours to lint, and the generated native specs use the
+# deep imports the React Native config warns about.
+android/build
+android/app/build
+android/.gradle
+ios/build
+ios/Pods
+vendor
+coverage
