@@ -15,7 +15,10 @@ import type {
   LiveFloor,
   OpenStop,
   Plant,
+  PlanChange,
+  Proposal,
   Reason,
+  ReplanRequest,
   ScanAnswer,
   ShiftReport,
   SlipSheet,
@@ -173,6 +176,90 @@ export const slips = (plant: string) => read<SlipSheet>(`plants/${plant}/slip-re
 
 export const reissue = (plant: string, lots: string[]) =>
   write<SlipSheet>(`plants/${plant}/slip-reprints`, { lots });
+
+// ---------- FC-5, the planner ----------
+//
+// Four calls, and only two of them decide anything. Reading the inbox and reading one proposal
+// write nothing at all -- the proposal is replayed from the approved revision and what has been
+// reported, every single time, so two planners reading the same request a minute apart are each
+// shown the floor as it is rather than as it was when the stop was confirmed.
+//
+// Accept is handed back the pair it was drawn against. That is not belt and braces, it is the
+// whole safety of the route: the planner is agreeing to a plan they were shown, and if the floor
+// has reported since or somebody has approved a revision, the right answer is no.
+
+export const replanRequests = (plant: string) =>
+  read<{ items: ReplanRequest[] }>(`plants/${plant}/replan-requests`);
+
+export const replanProposal = (plant: string, request: string) =>
+  read<Proposal>(`plants/${plant}/replan-requests/${request}`);
+
+export const acceptReplan = (
+  plant: string,
+  request: string,
+  against: { revision: number; events: number },
+) =>
+  write<{ revision: number; requestNo: number; message: string }>(
+    `plants/${plant}/replan-requests/${request}/accept`,
+    against,
+  );
+
+export const dismissReplan = (plant: string, request: string, reason: string) =>
+  write<{ requestNo: number; message: string }>(
+    `plants/${plant}/replan-requests/${request}/dismiss`,
+    { reason },
+  );
+
+// The planner's signature on the shift. A supervisor closes runs; they do not sign the shift
+// off, and the server enforces that with `shopfloor.confirm` -- so this is the one act FC-3 had
+// to leave on the screen as a sentence.
+export const confirmShiftReport = (plant: string, note: string) =>
+  write<{ confirmationNo: number; entries: number; message: string }>(
+    `plants/${plant}/shift-report/confirm`,
+    { note },
+  );
+
+// ---------- The sentences the planner's screens print ----------
+//
+// Pure, and tested, for the same reason `laneLine` is: "Moved to machine 2" and "2 made here, 4
+// moved as 15627620-B" are the difference between a planner understanding what they are about to
+// approve and pressing a button over a table of timestamps.
+
+export const laneOf = (row: { resource_name: string; machine: number | null }) =>
+  `${row.resource_name}${row.machine === null ? ' · whole group' : ` · ${row.machine}`}`;
+
+export function requestAnswer(row: ReplanRequest): string {
+  if (row.state === 'open') return 'Waiting';
+  if (row.state === 'accepted')
+    return `Revision ${row.accepted_revision}${row.decided_by_name ? ` · ${row.decided_by_name}` : ''}`;
+  return `Left as it is · ${row.dismiss_reason}`;
+}
+
+export function changeLine(c: PlanChange): string {
+  if (c.kind === 'split')
+    return `${c.done} made here, ${c.remaining} moved as ${c.segment ?? 'a new segment'}`;
+  if (c.kind === 'moved') return `Moved to machine ${c.toMachine}`;
+  // One minute later is not "1 minute(s)". The engine counts whole minutes, so this is only
+  // about reading it aloud.
+  return `Starts ${c.minutes} ${c.minutes === 1 ? 'minute' : 'minutes'} later`;
+}
+
+export const machineLine = (c: PlanChange): string =>
+  c.fromMachine === c.toMachine ? String(c.fromMachine) : `${c.fromMachine} → ${c.toMachine}`;
+
+// `confirmProblems` in `packages/engines/shiftreport.mjs`, read on this side of the wire. The
+// server checks all three again -- it has to -- but a button the server is certain to refuse is
+// a button that should not be offered, and the refusal it would give is the sentence to show
+// instead.
+export function confirmBlocker(report: ShiftReport): string {
+  if (!report.totals || !report.totals.planned)
+    return 'There is nothing to confirm: no lot in this revision reaches a machine.';
+  if (report.reconciles === false)
+    return 'These figures do not add up. Nothing may be confirmed until they do.';
+  if (report.confirmationState?.state === 'confirmed')
+    return 'This shift is already confirmed, and nothing has been reported since.';
+  return '';
+}
 
 // ---------- What a lane says on the live floor ----------
 //

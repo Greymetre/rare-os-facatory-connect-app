@@ -284,3 +284,73 @@ export type SlipSheet = {
   summary: { total: number; toPrint: number; toCollect: number };
   problems: string[];
 };
+
+// ---------- FC-5, the planner ----------
+
+// `GET /api/plants/:plantId/replan-requests`. A supervisor confirming a machine stop does not
+// re-plan the plant; it asks a question, and this row is the question. Nothing here is the
+// answer and nothing here is a plan: the proposal is replayed on every read and never stored,
+// which is why the baseline pair below is the only thing worth keeping about when it was asked.
+export type ReplanRequest = {
+  id: string;
+  request_no: number;
+  state: 'open' | 'accepted' | 'dismissed';
+  // The stop that raised it.
+  event_no: number;
+  reason: string;
+  machine: number | null;
+  resource_name: string;
+  started_at: string;
+  expected_return_at: string;
+  returned_at: string | null;
+  // What the floor was working to at that moment.
+  baseline_revision: number;
+  baseline_events: number;
+  raised_at: string;
+  raised_by_name: string | null;
+  // How it was answered, if it has been.
+  decided_by_name: string | null;
+  accepted_revision: number | null;
+  dismiss_reason: string;
+};
+
+// One operation the proposal would move. `replan` in `packages/engines/replan.mjs` decides these;
+// this app only prints them.
+export type PlanChange = {
+  kind: 'split' | 'moved' | 'delayed';
+  lotId: string;
+  segment?: string;
+  sequence: number;
+  operationCode: string;
+  done?: number;
+  remaining?: number;
+  fromMachine: number;
+  toMachine: number;
+  was: string;
+  now: string;
+  minutes?: number;
+};
+
+// `GET /api/plants/:plantId/replan-requests/:requestId`.
+//
+// `against` is the pair Accept has to be handed back -- the revision the proposal was drawn from
+// and how many entries the shift had then. If either has moved while the planner was reading,
+// the server refuses, because what is on their screen is a plan for a floor that has changed.
+//
+// When no shift is approved at all there is nothing to replay, so the server answers the request
+// and a problem and nothing else. Hence the three optional fields: a screen that assumes them
+// renders an empty table instead of the sentence that explains it.
+export type Proposal = {
+  request: ReplanRequest;
+  problems: string[];
+  against?: { revision: number; events: number };
+  changes?: PlanChange[];
+  summary?: {
+    jobs: number;
+    split: number;
+    moved: number;
+    delayed: number;
+    unchanged: number;
+    lastFinish: string;
+  };
+};

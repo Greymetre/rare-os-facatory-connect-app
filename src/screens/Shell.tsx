@@ -33,6 +33,8 @@ import { Operator } from './Operator';
 import { Floor } from './Floor';
 import { Report } from './Report';
 import { Reprint } from './Reprint';
+import { Inbox } from './Inbox';
+import { Planning } from './Planning';
 
 export function Shell({ who, onSignOut }: { who: Who; onSignOut: () => void }) {
   const [list, setList] = useState<Plant[]>([]);
@@ -116,8 +118,13 @@ export function Shell({ who, onSignOut }: { who: Who; onSignOut: () => void }) {
     // Live floor and Shift report are read by a supervisor, a plant head and a planner alike;
     // what each may press is decided by the role, not by the screen they opened.
     if (view === 'floor') return <Floor plant={plant} me={me} onSlips={() => setView('slips')} />;
-    if (view === 'report') return <Report plant={plant} />;
+    if (view === 'report') return <Report plant={plant} me={me} />;
     if (view === 'slips') return <Reprint plant={plant} />;
+    // FC-5. A plant head reaches the inbox too and may read it; answering needs the planner's
+    // right, and the screen is the one that says so because the server is the one that enforces
+    // it. `Planning` is the planner's alone -- nothing else gives it a link.
+    if (view === 'inbox') return <Inbox plant={plant} me={me} />;
+    if (view === 'planner') return <Planning plant={plant} me={me} go={setView} />;
     return (
       <Card>
         <H2>{nav.find(([v]) => v === view)?.[1] ?? 'Coming next'}</H2>

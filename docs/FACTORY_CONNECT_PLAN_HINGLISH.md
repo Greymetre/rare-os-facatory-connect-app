@@ -180,7 +180,8 @@ aur bina act ke button banana ek jhootha record banana hai:
   approve karna, jo planner ka kaam hai (`shift-approvals`). Carry wali list screen par hai, par
   button nahi.
 - Shift report ka planner wala signature — `shift-report/confirm` ko `shopfloor.confirm` chahiye,
-  jo supervisor ke paas nahi hai. Screen batati hai signature kahan khada hai; dena FC-5 me.
+  jo supervisor ke paas nahi hai. Screen batati hai signature kahan khada hai; dena FC-5 me —
+  ab ho gaya, neeche FC-5 dekhiye.
 
 Lint ke baare me: pehle 40 warning tak chhoot thi aur wo badhti ja rahi thi. Wajah dekhi to do
 rule hi the — `no-void` (jaan-bujh kar, taki na-await kiya promise nishaan ke saath dikhe) aur
@@ -188,12 +189,38 @@ rule hi the — `no-void` (jaan-bujh kar, taki na-await kiya promise nishaan ke 
 nahi honi chahiye thi. Dono rule config me band, `.eslintignore` jod di, aur chhoot 40 se **2**
 kar di.
 
-- **FC-3** — ho gaya (upar dekhiye). Emulator par abhi **dekha nahi**: LIVE par jo login hai wo
-  operator hai, aur ye teen screen supervisor/head/planner ke bina khulti hi nahi.
+- **FC-3** — ho gaya, aur 30 Dec ko emulator (Floor_Tablet_10in_API36, 1280×800) par supervisor
+  login se dekh bhi liya. Do fault aankh se hi mile: Shift report ka `Op` column teen-ank wale
+  step par toot raha tha, aur Live floor "209132 min" likh raha tha jahan web "3485 h 32 min"
+  kehta hai. Dono theek. Lot slip reprint ka **bhara hua** roop abhi bhi kabhi nahi dekha —
+  uske liye LIVE par ek re-plan accept karna padega, jo client ka asli schedule hilata hai.
 - **FC-4** — Plant head: read-only Live floor + Shift report. Code ke taur par FC-3 ke saath hi
   ho gaya — wahi do screen, aur role ke hisaab se ek bhi button nahi (test me pakka kiya). Bacha
   sirf ek head login se aankh se dekhna.
-- **FC-5** — Planner: re-plan inbox, shift approve, aur planning app WebView.
+- **FC-5** — Planner. **Ho gaya (30 Dec).** Teen cheezein:
+  - **Re-plan requests** (`src/screens/Inbox.tsx`) — `sfInboxView` jitna. Jo sawaal ek confirm
+    kiye hue machine stop ne poocha hai: request card, uske neeche proposal ki table (lot, step,
+    kya badal raha hai, machine, was → becomes), aur do jawab — agli revision approve karna, ya
+    wajah likh kar schedule waise hi chhod dena. Accept wahi `revision` + `events` ka joda wapas
+    bhejta hai jiske against proposal banaya tha; floor khisak gaya to server mana kar deta hai
+    aur screen wahi inkaar dikhati hai, proposal hataye bina.
+  - **Shift report ka signature** — FC-3 ne jo "FC-5 me" chhoda tha. `POST shift-report/confirm`
+    ko `shopfloor.confirm` chahiye, isliye button sirf planner ko. Button tabhi dikhta hai jab
+    server haan kahega: `confirmBlocker` wahi teen inkaar hai jo
+    `packages/engines/shiftreport.mjs` ka `confirmProblems` deta hai, is taraf padha hua.
+  - **Planning** (`src/screens/Planning.tsx`) — demo me ye screen hai hi nahi. `renderAll` padhiye:
+    planner "Planning" dabata hai to prototype poora RARE OS Scheduler khol deta hai aur upar ek
+    patti rakh deta hai. Tablet par Scheduler ka doosra, kamzor roop banana do jagah schedule
+    banana hai. Isliye yahan wahi patti hai: plant abhi kahan khada hai, kya aapka intezaar kar
+    raha hai, aur do darwaze (Re-plan requests, Lot slips). Jo ye app nahi karti — shift approve
+    karna aur schedule dobara banana — unka naam aur jagah likhi hai, button nahi diya.
+
+  Emulator par planner login se dekha. Teen fault aankh se hi mile aur theek hue: khaali inbox
+  par bhi "A supervisor confirmed a machine stop" likha aa raha tha (jo us waqt jhooth hai),
+  Planning ke do darwaze poori chaudai ke `big` button the (demo me ye ek row hai), aur planner
+  ko uske apne button ke theek upar likha aa raha tha ki "only the planner ... can give it".
+  **Inbox ka bhara hua roop abhi bhi kabhi nahi dekha** — Lot slip reprint jaisi hi baat: uske
+  liye LIVE par machine down karke supervisor se confirm karna padega.
 - **FC-6** — phone/tablet dono ka layout, signed APK, aur is dastavez ka aakhri roop.
 
 ## Jo is app me nahi hai

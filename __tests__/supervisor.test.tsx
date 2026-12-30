@@ -186,7 +186,7 @@ describe('Shift report', () => {
         problems: ['No shift has been approved for this plant yet.'],
       }),
     );
-    const text = await draw(<Report plant={plant} />);
+    const text = await draw(<Report plant={plant} me={me('supervisor')} />);
     expect(text).toContain('No shift has been approved for this plant yet.');
   });
 
@@ -230,7 +230,7 @@ describe('Shift report', () => {
         problems: [],
       }),
     );
-    const text = await draw(<Report plant={plant} />);
+    const text = await draw(<Report plant={plant} me={me('supervisor')} />);
     expect(text).toContain('Shift report');
     expect(text).toContain('15627620');
     expect(text).toContain('Partly done');
@@ -260,7 +260,7 @@ describe('Shift report', () => {
         problems: [],
       }),
     );
-    const text = await draw(<Report plant={plant} />);
+    const text = await draw(<Report plant={plant} me={me('supervisor')} />);
     expect(text).toContain('do not add up');
   });
 });
