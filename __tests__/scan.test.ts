@@ -23,11 +23,16 @@ describe('what a scan answers', () => {
     expect(canStart(out.scanned, '15627620', { stopped: false, busy: false })).toBe(true);
   });
 
-  // The four refusals the engine can give, all of them 200s.
+  // The refusals the engine can give, all of them 200s. The list is a sample of the wire, not a
+  // copy of the rule: the sentences are the API's and this app must never compose one itself.
+  // The long one arrived on 30 Dec 2026, when the refusal began naming the lane the lot is on.
   it.each([
     ['Waiting for the whole batch from the previous operation.'],
     ['This machine is reported down. Record its return first.'],
     ['Blocked: that lot is not released to this machine and section.'],
+    [
+      'Blocked: that lot is not released to this machine. Its next operation is 160 · IP02 on Inspection & Packing · 1, in the Inspection and packing section.',
+    ],
     ['Blocked: every operation for that lot on this machine is already finished.'],
   ])('leaves START locked on a refusal: %s', (message) => {
     const out = scanOutcome('15627620', { ok: false, message });
